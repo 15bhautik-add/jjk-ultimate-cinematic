@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JJK: Cursed Entry Protocol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Rajdhani:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #05060b;
+      --text: #eff4ff;
+      --primary: #39a7ff;
+      --secondary: #7f35ff;
+      --danger: #ff284f;
+      --teal: #00f6d2;
+      --shadow: 0 0 30px rgba(57, 167, 255, 0.35);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 20% 10%, #10172e 0%, #05060b 45%, #020306 100%);
+      color: var(--text);
+      font-family: "Rajdhani", sans-serif;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+    body.domain-mode {
+      --primary: #b487ff;
+      --secondary: #381057;
+      --teal: #c01dff;
+      --shadow: 0 0 36px rgba(198, 71, 255, 0.35);
+      background: radial-gradient(circle at 50% 25%, #140722 0%, #04020b 50%, #000 100%);
+    }
+    .noise::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 2px 2px;
+      opacity: 0.13;
+      mix-blend-mode: screen;
+      z-index: 1000;
+    }
+    .warp-bg {
+      position: fixed;
+      inset: -5%;
+      background:
+        radial-gradient(circle at 30% 20%, rgba(57,167,255,0.18), transparent 35%),
+        radial-gradient(circle at 70% 60%, rgba(127,53,255,0.18), transparent 38%),
+        radial-gradient(circle at 45% 80%, rgba(0,246,210,0.12), transparent 30%);
+      filter: blur(40px);
+      transition: transform 0.12s linear;
+      z-index: -4;
+    }
+    #energyCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      pointer-events: none;
+    }
+    #threeContainer {
+      position: absolute;
+      top: 8vh;
+      right: 6vw;
+      width: min(42vw, 560px);
+      height: min(58vh, 540px);
+      border-radius: 28px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: var(--shadow);
+      background: rgba(0,0,0,0.2);
+      backdrop-filter: blur(6px);
+    }
+    .loading-screen {
+      position: fixed;
+      inset: 0;
+      background: #020206;
+      display: grid;
+      place-items: center;
+      z-index: 2000;
+      transition: opacity 0.9s ease;
+    }
+    .seal {
+      width: 140px;
+      height: 140px;
+      border: 4px solid rgba(57,167,255,0.85);
+      border-radius: 50%;
+      position: relative;
+      animation: pulse 1.5s infinite ease-in-out;
+      box-shadow: 0 0 45px rgba(57,167,255,0.65);
+    }
+    .seal::before, .seal::after {
+      content: "";
+      position: absolute;
+      inset: 16px;
+      border: 2px dashed rgba(127,53,255,0.85);
+      border-radius: 50%;
+      animation: spin 2.2s linear infinite;
+    }
+    .seal::after {
+      inset: 33px;
+      border-color: rgba(0,246,210,0.75);
+      animation-direction: reverse;
+    }
+    .loading-text {
+      font-family: "Orbitron", sans-serif;
+      letter-spacing: 0.12em;
+      margin-top: 18px;
+      color: #b5d8ff;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    .hide-loader { opacity: 0; pointer-events: none; }
+    .container {
+      width: min(1200px, 92vw);
+      margin: 0 auto;
+      position: relative;
+      z-index: 4;
+    }
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      align-items: center;
+      position: relative;
+      padding: 6rem 0;
+    }
+    h1, h2, h3 {
+      font-family: "Orbitron", sans-serif;
+      margin: 0;
+    }
+    .title {
+      font-size: clamp(2.2rem, 7vw, 5.4rem);
+      line-height: 1;
+      text-transform: uppercase;
+      max-width: 640px;
+      text-shadow: 0 0 24px rgba(57,167,255,0.55);
+    }
+    .subtitle {
+      margin-top: 1rem;
+      max-width: 600px;
+      font-size: clamp(1rem, 2vw, 1.4rem);
+      color: #ced9f1;
+    }
+    .button-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 1.6rem;
+    }
+    .btn {
+      border: 1px solid rgba(255,255,255,0.25);
+      color: var(--text);
+      background: rgba(18, 24, 45, 0.5);
+      padding: 12px 18px;
+      border-radius: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      box-shadow: var(--shadow);
+    }
+    .btn:hover { transform: translateY(-2px) scale(1.02); background: rgba(57,167,255,0.2); }
+    section { padding: 5rem 0; position: relative; }
+    .section-title { font-size: clamp(1.6rem, 4vw, 2.8rem); margin-bottom: 1rem; }
+    .card-grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+    .character-card, .tech-card, .gallery-card, .story-panel {
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(10, 12, 24, 0.7);
+      backdrop-filter: blur(6px);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 0 24px rgba(127,53,255,0.22);
+      transition: transform 0.22s ease, border-color 0.25s ease;
+    }
+    .character-card:hover, .tech-card:hover, .gallery-card:hover, .story-panel:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+    }
+    .character-card h3 { margin-bottom: 8px; }
+    .tiny {
+      opacity: 0.82;
+      font-size: 0.93rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.25);
+      font-size: 0.78rem;
+      margin-bottom: 10px;
+    }
+    .tech-demo {
+      height: 9px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary), var(--danger));
+      box-shadow: 0 0 14px rgba(57,167,255,0.55);
+      animation: flow 2.5s linear infinite;
+      background-size: 220% 100%;
+      margin-top: 10px;
+    }
+    @keyframes flow { to { background-position: 220% 0; } }
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .join-form {
+      display: grid;
+      gap: 12px;
+      max-width: 520px;
+    }
+    input, select, textarea {
+      background: rgba(6, 8, 16, 0.85);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 12px;
+      font: inherit;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 15px rgba(57,167,255,0.4);
+    }
+    .cursor-trail {
+      position: fixed;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle, var(--primary), transparent 70%);
+      filter: blur(1px);
+      z-index: 1200;
+      transform: translate(-50%, -50%);
+    }
+    .flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: rgba(255,255,255,0.08);
+      mix-blend-mode: screen;
+      opacity: 0;
+      z-index: 900;
+    }
+    .footer {
+      padding: 2.6rem 0;
+      opacity: 0.85;
+      text-align: center;
+      border-top: 1px solid rgba(255,255,255,0.12);
+    }
+    @media (max-width: 900px) {
+      #threeContainer {
+        position: relative;
+        top: auto;
+        right: auto;
+        width: 100%;
+        margin-top: 1.4rem;
+        height: min(54vh, 380px);
+      }
+      .hero { padding-top: 3rem; }
+    }
+  </style>
+</head>
+<body class="noise">
+  <div id="loader" class="loading-screen">
+    <div>
+      <div class="seal"></div>
+      <div class="loading-text">FORMING CURSED SEAL...</div>
+    </div>
+  </div>
+
+  <div id="warpBg" class="warp-bg"></div>
+  <canvas id="energyCanvas"></canvas>
+  <div id="flash" class="flash"></div>
+  <div id="trail" class="cursor-trail"></div>
+
+  <header class="hero container">
+    <div>
+      <h1 class="title" id="heroTitle">ENTER THE CURSED WORLD</h1>
+      <p class="subtitle">Step inside Jujutsu Kaisen with Infinity warps, Domain surges, battle-ready techniques, and living cursed energy reacting to your every move.</p>
+      <div class="button-row">
+        <button class="btn" id="domainBtn">Domain Expansion Mode</button>
+        <button class="btn" id="audioBtn">Toggle BGM</button>
+        <button class="btn" id="surgeBtn">Energy Surge</button>
+      </div>
+    </div>
+    <div id="threeContainer" aria-label="3d scene"></div>
+  </header>
+
+  <main class="container">
+    <section id="characters">
+      <h2 class="section-title">Choose Your Sorcerer</h2>
+      <p class="tiny">Selecting a sorcerer reconfigures visual energy and cursor aura.</p>
+      <div class="card-grid" id="characterGrid">
+        <article class="character-card" data-character="gojo">
+          <span class="badge">Infinity</span>
+          <h3>Gojo Satoru</h3>
+          <p class="tiny">Calm, absolute dominance. Distortion shield and blue-space control.</p>
+        </article>
+        <article class="character-card" data-character="yuji">
+          <span class="badge">Black Flash</span>
+          <h3>Yuji Itadori</h3>
+          <p class="tiny">Relentless impact and crimson kinetic pulse.</p>
+        </article>
+        <article class="character-card" data-character="megumi">
+          <span class="badge">Ten Shadows</span>
+          <h3>Megumi Fushiguro</h3>
+          <p class="tiny">Shadow expansion with shikigami silhouettes in the void.</p>
+        </article>
+        <article class="character-card" data-character="nobara">
+          <span class="badge">Resonance</span>
+          <h3>Nobara Kugisaki</h3>
+          <p class="tiny">Needle-storm precision, cursed doll echoes.</p>
+        </article>
+        <article class="character-card" data-character="sukuna">
+          <span class="badge">Malevolent Shrine</span>
+          <h3>Ryomen Sukuna</h3>
+          <p class="tiny">Blood-red marks spread and reality cuts open.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="techniques">
+      <h2 class="section-title">Cursed Techniques</h2>
+      <div class="card-grid">
+        <article class="tech-card">
+          <h3>Domain Expansion</h3>
+          <p class="tiny">Overwrites reality with a guaranteed-hit cursed zone.</p>
+          <div class="tech-demo"></div>
+        </article>
+        <article class="tech-card">
+          <h3>Black Flash</h3>
+          <p class="tiny">Distorted impact when cursed energy hits in 0.000001 seconds.</p>
+          <div class="tech-demo"></div>
+        </article>
+        <article class="tech-card">
+          <h3>Limitless</h3>
+          <p class="tiny">Convergence and divergence: Blue, Red, and Hollow Purple.</p>
+          <div class="tech-demo"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="battles">
+      <h2 class="section-title">Battles / Gallery</h2>
+      <div class="card-grid">
+        <article class="gallery-card"><h3>Shibuya Incident</h3><p class="tiny">Slow-motion pan and cursed smoke overlays.</p></article>
+        <article class="gallery-card"><h3>Gojo vs Disaster Curses</h3><p class="tiny">Camera zoom pulse + impact shake.</p></article>
+        <article class="gallery-card"><h3>Sukuna Unleashed</h3><p class="tiny">Blade flashes and red mark overlays.</p></article>
+      </div>
+    </section>
+
+    <section id="story">
+      <h2 class="section-title">Story Mode</h2>
+      <div class="story-grid">
+        <article class="story-panel"><h3>Panel I</h3><p class="tiny">A normal day fractures as cursed spirits awaken under Tokyo.</p></article>
+        <article class="story-panel"><h3>Panel II</h3><p class="tiny">A vessel rises. Power and sacrifice become inseparable.</p></article>
+        <article class="story-panel"><h3>Panel III</h3><p class="tiny">Domain clashes tear the night into impossible geometry.</p></article>
+      </div>
+    </section>
+
+    <section id="join">
+      <h2 class="section-title">Join Jujutsu High</h2>
+      <form class="join-form" id="joinForm">
+        <input placeholder="Sorcerer Name" required />
+        <select required>
+          <option value="">Select Grade</option>
+          <option>Grade 4</option>
+          <option>Grade 3</option>
+          <option>Grade 2</option>
+          <option>Grade 1</option>
+          <option>Special Grade</option>
+        </select>
+        <textarea rows="4" placeholder="Describe your cursed technique..." required></textarea>
+        <button class="btn" type="submit">Register</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Cursed Energy Stable | Hidden Easter Egg: click title 7 times
+  </footer>
+
+  <audio id="bgm" loop src="https://cdn.pixabay.com/download/audio/2022/03/14/audio_9a2f6df2f4.mp3?filename=dark-ambient-110788.mp3"></audio>
+
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script>
+    const themes = {
+      gojo: { primary: "#39a7ff", secondary: "#7f35ff", danger: "#b1d5ff" },
+      yuji: { primary: "#ff5a80", secondary: "#ff2a48", danger: "#ffd2d7" },
+      megumi: { primary: "#00c6bb", secondary: "#245083", danger: "#5ef7e4" },
+      nobara: { primary: "#f564ff", secondary: "#8f31cb", danger: "#ff9ad5" },
+      sukuna: { primary: "#ff284f", secondary: "#500012", danger: "#ffbfcb" }
+    };
+
+    const loader = document.getElementById("loader");
+    window.setTimeout(() => loader.classList.add("hide-loader"), 1800);
+
+    const trail = document.getElementById("trail");
+    const warpBg = document.getElementById("warpBg");
+    const flash = document.getElementById("flash");
+    const body = document.body;
+    const bgm = document.getElementById("bgm");
+    const heroTitle = document.getElementById("heroTitle");
+
+    let clickCount = 0;
+    heroTitle.addEventListener("click", () => {
+      clickCount += 1;
+      if (clickCount === 7) {
+        triggerFlash("#ff284f");
+        alert("Sukuna: 'Know your place, sorcerer.'");
+        clickCount = 0;
+      }
+    });
+
+    function setTheme(key) {
+      const t = themes[key];
+      if (!t) return;
+      document.documentElement.style.setProperty("--primary", t.primary);
+      document.documentElement.style.setProperty("--secondary", t.secondary);
+      document.documentElement.style.setProperty("--danger", t.danger);
+      gsap.fromTo("body", { filter: "brightness(1.35)" }, { filter: "brightness(1)", duration: 0.6 });
+      if (key === "sukuna") { spreadMarks(); }
+    }
+
+    document.querySelectorAll(".character-card").forEach((card) => {
+      card.addEventListener("click", () => setTheme(card.dataset.character));
+      card.addEventListener("mouseenter", () => gsap.to(card, { scale: 1.03, duration: 0.2 }));
+      card.addEventListener("mouseleave", () => gsap.to(card, { scale: 1, duration: 0.2 }));
+    });
+
+    document.getElementById("domainBtn").addEventListener("click", () => {
+      body.classList.toggle("domain-mode");
+      triggerFlash("#c01dff");
+      shakeScreen();
+    });
+    document.getElementById("audioBtn").addEventListener("click", async () => {
+      if (bgm.paused) {
+        try { await bgm.play(); } catch (_) {}
+      } else {
+        bgm.pause();
+      }
+    });
+    document.getElementById("surgeBtn").addEventListener("click", () => {
+      triggerFlash("#39a7ff");
+      shakeScreen();
+    });
+
+    document.getElementById("joinForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      triggerFlash("#00f6d2");
+      shakeScreen(5, 320);
+      alert("Registration complete. Welcome to Jujutsu High.");
+      e.target.reset();
+    });
+
+    function triggerFlash(color) {
+      flash.style.background = color;
+      gsap.fromTo(flash, { opacity: 0 }, { opacity: 0.18, yoyo: true, repeat: 1, duration: 0.12 });
+    }
+
+    function shakeScreen(intensity = 8, ms = 250) {
+      const start = performance.now();
+      const original = document.body.style.transform;
+      (function loop(now) {
+        const elapsed = now - start;
+        if (elapsed > ms) {
+          document.body.style.transform = original;
+          return;
+        }
+        const dx = (Math.random() - 0.5) * intensity;
+        const dy = (Math.random() - 0.5) * intensity;
+        document.body.style.transform = `translate(${dx}px, ${dy}px)`;
+        requestAnimationFrame(loop);
+      })(start);
+    }
+
+    function spreadMarks() {
+      for (let i = 0; i < 10; i += 1) {
+        const mark = document.createElement("div");
+        mark.style.position = "fixed";
+        mark.style.left = `${Math.random() * 100}%`;
+        mark.style.top = `${Math.random() * 100}%`;
+        mark.style.width = `${30 + Math.random() * 90}px`;
+        mark.style.height = "2px";
+        mark.style.background = "rgba(255,40,79,0.72)";
+        mark.style.transform = `rotate(${Math.random() * 360}deg)`;
+        mark.style.boxShadow = "0 0 12px rgba(255,40,79,0.9)";
+        mark.style.pointerEvents = "none";
+        mark.style.zIndex = "700";
+        document.body.appendChild(mark);
+        gsap.to(mark, { opacity: 0, duration: 0.8, onComplete: () => mark.remove() });
+      }
+    }
+
+    let mx = 0, my = 0;
+    window.addEventListener("pointermove", (e) => {
+      mx = e.clientX; my = e.clientY;
+      trail.style.left = `${mx}px`;
+      trail.style.top = `${my}px`;
+      const cx = (mx / window.innerWidth - 0.5) * 20;
+      const cy = (my / window.innerHeight - 0.5) * 20;
+      warpBg.style.transform = `translate(${cx}px, ${cy}px) scale(1.04)`;
+    });
+
+    let lastY = 0;
+    window.addEventListener("scroll", () => {
+      const currentY = window.scrollY;
+      const speed = Math.abs(currentY - lastY);
+      if (speed > 80) triggerFlash("rgba(57,167,255,0.12)");
+      lastY = currentY;
+    });
+
+    // 2D cursed particles
+    const canvas = document.getElementById("energyCanvas");
+    const ctx = canvas.getContext("2d");
+    const particles = [];
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener("resize", resize);
+    for (let i = 0; i < 140; i += 1) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.1 + 0.6,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45
+      });
+    }
+    function drawParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p) => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+        const dx = p.x - mx, dy = p.y - my;
+        const dist = Math.hypot(dx, dy) || 1;
+        if (dist < 120) { p.x += dx / dist; p.y += dy / dist; }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(0, 246, 210, 0.6)";
+        ctx.fill();
+      });
+      requestAnimationFrame(drawParticles);
+    }
+    drawParticles();
+
+    // Three.js cursed core scene
+    const host = document.getElementById("threeContainer");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, host.clientWidth / host.clientHeight, 0.1, 1000);
+    camera.position.set(0, 0, 5);
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setSize(host.clientWidth, host.clientHeight);
+    host.appendChild(renderer.domElement);
+
+    const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambient);
+    const light = new THREE.PointLight(0x39a7ff, 2.2, 60);
+    light.position.set(2.5, 2.5, 3);
+    scene.add(light);
+
+    const core = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.15, 2),
+      new THREE.MeshStandardMaterial({ color: 0x39a7ff, metalness: 0.45, roughness: 0.2, emissive: 0x2e63aa, emissiveIntensity: 0.6, wireframe: false })
+    );
+    scene.add(core);
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(1.8, 0.06, 18, 120),
+      new THREE.MeshBasicMaterial({ color: 0x7f35ff })
+    );
+    ring.rotation.x = 1.2;
+    scene.add(ring);
+
+    const symbols = [];
+    const symbolMat = new THREE.MeshBasicMaterial({ color: 0x00f6d2 });
+    for (let i = 0; i < 12; i += 1) {
+      const s = new THREE.Mesh(new THREE.CircleGeometry(0.06, 10), symbolMat);
+      const angle = (i / 12) * Math.PI * 2;
+      s.position.set(Math.cos(angle) * 2.4, Math.sin(angle) * 2.1, 0);
+      symbols.push(s);
+      scene.add(s);
+    }
+
+    function animate3D() {
+      core.rotation.x += 0.005;
+      core.rotation.y += 0.006;
+      ring.rotation.z += 0.008;
+      const tx = (mx / window.innerWidth - 0.5) * 0.6;
+      const ty = (my / window.innerHeight - 0.5) * 0.6;
+      core.position.x += (tx - core.position.x) * 0.06;
+      core.position.y += (-ty - core.position.y) * 0.06;
+      symbols.forEach((s, i) => {
+        const t = performance.now() * 0.001 + i;
+        s.position.z = Math.sin(t) * 0.45;
+      });
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate3D);
+    }
+    animate3D();
+    window.addEventListener("resize", () => {
+      renderer.setSize(host.clientWidth, host.clientHeight);
+      camera.aspect = host.clientWidth / host.clientHeight;
+      camera.updateProjectionMatrix();
+    });
+
+    // Random lightning
+    setInterval(() => {
+      if (Math.random() > 0.78) triggerFlash("rgba(200,220,255,0.2)");
+    }, 1800);
+  </script>
+</body>
+</html>
